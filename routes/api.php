@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\ContactMessageController as ApiContactMessageContro
 use App\Http\Controllers\Api\PageController as ApiPageController;
 use App\Http\Controllers\Api\ProductController as ApiProductController;
 use App\Http\Controllers\Api\ServiceController as ApiServiceController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\UserProfileController;
 use App\Http\Controllers\StripeController;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +62,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/profile', [UserProfileController::class, 'destroy']);
     Route::get('/profile/activity', [UserProfileController::class, 'activity']);
     Route::get('/profile/subscriptions', [UserProfileController::class, 'subscriptions']);
+    
+    // Orders
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/{id}', [OrderController::class, 'show']);
+    
+    // Subscriptions (alias routes for frontend compatibility)
+    Route::get('/subscriptions', [UserProfileController::class, 'subscriptions']);
+    Route::post('/subscriptions/{id}/cancel', [UserProfileController::class, 'cancelSubscription']);
     // Handle successful checkout
     Route::get('/checkout/success', function () {
         return "Subscription successful!";

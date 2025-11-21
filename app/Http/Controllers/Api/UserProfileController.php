@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Cashier\Subscription;
 
 class UserProfileController extends Controller
 {
@@ -155,6 +157,8 @@ class UserProfileController extends Controller
                 'status' => $subscription->stripe_status,
                 'price_id' => $subscription->stripe_price,
                 'quantity' => $subscription->quantity,
+                'service_name' => $subscription->service_name,
+                'plan_name' => $subscription->plan_name,
                 'trial_ends_at' => $subscription->trial_ends_at?->format('Y-m-d H:i:s'),
                 'ends_at' => $subscription->ends_at?->format('Y-m-d H:i:s'),
                 'created_at' => $subscription->created_at->format('Y-m-d H:i:s'),
@@ -166,5 +170,64 @@ class UserProfileController extends Controller
             'subscriptions' => $subscriptions,
             'has_active_subscription' => $user->subscriptions()->whereIn('stripe_status', ['active', 'trialing'])->exists(),
         ]);
+    }
+
+    /**
+     * Cancel a subscription
+     */
+    public function cancelSubscription(Request $request, $id)
+    {
+        $user = $request->user();
+
+        // Find the subscription and verify it belongs to the user
+        $subscription = $user->subscriptions()->findOrFail($id);
+
+        // Check if subscription is already canceled or inactive
+        if (in_array($subscription->stripe_status, ['canceled', 'incomplete_expired', 'unpaid'])) {
+            return response()->json([
+                'message' => 'Subscription is already canceled or inactive',
+                'subscription' => [
+                    'id' => $subscription->id,
+                    'status' => $subscription->stripe_status,
+                ],
+            ], 400);
+        }
+
+        try {
+            // Cancel the subscription in Stripe
+            $stripeSubscription = $user->stripe()->subscriptions->retrieve($subscription->stripe_id);
+            $stripeSubscription->cancel();
+
+            // Update local subscription status
+            $subscription->stripe_status = 'canceled';
+            $subscription->ends_at = now();
+            $subscription->save();
+
+            Log::info('Subscription canceled', [
+                'user_id' => $user->id,
+                'subscription_id' => $subscription->id,
+                'stripe_subscription_id' => $subscription->stripe_id,
+            ]);
+
+            return response()->json([
+                'message' => 'Subscription canceled successfully',
+                'subscription' => [
+                    'id' => $subscription->id,
+                    'status' => $subscription->stripe_status,
+                    'ends_at' => $subscription->ends_at->format('Y-m-d H:i:s'),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Failed to cancel subscription', [
+                'user_id' => $user->id,
+                'subscription_id' => $subscription->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'Failed to cancel subscription',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 }

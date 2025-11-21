@@ -11,7 +11,7 @@
         </div>
 
         <!-- Stats Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Total Users Card -->
             <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
                 <div class="flex items-center justify-between">
@@ -58,6 +58,46 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                         </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Subscriptions Card -->
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium uppercase">Active Subscriptions</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">{{ $stats['active_subscriptions'] }}</p>
+                        <p class="text-xs text-gray-500 mt-1">Total: {{ $stats['total_subscriptions'] }}</p>
+                    </div>
+                    <div class="bg-green-100 rounded-full p-3">
+                        <i class="fa-solid fa-credit-card text-green-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Orders Card -->
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium uppercase">Total Orders</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">{{ $stats['total_orders'] }}</p>
+                    </div>
+                    <div class="bg-blue-100 rounded-full p-3">
+                        <i class="fa-solid fa-shopping-cart text-blue-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Revenue Card -->
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-amber-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-medium uppercase">Total Revenue</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-2">${{ number_format($stats['total_revenue'] ?? 0, 2) }}</p>
+                    </div>
+                    <div class="bg-amber-100 rounded-full p-3">
+                        <i class="fa-solid fa-dollar-sign text-amber-600 text-2xl"></i>
                     </div>
                 </div>
             </div>
@@ -144,6 +184,24 @@
                     <h4 class="text-lg font-bold text-gray-800 mb-2">View Reports</h4>
                     <p class="text-sm text-gray-600">Access comprehensive analytics and reports to track our system's
                         performance and usage.</p>
+                </a>
+                <a href="{{ route('admin.payments.index') }}"
+                    class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition duration-200 flex flex-col items-center text-center">
+                    <div
+                        class="w-20 h-20 rounded-full border-2 border-indigo-300 bg-gradient-to-br from-indigo-500 via-blue-500 to-cyan-500 flex items-center justify-center mb-4 shadow-lg">
+                        <i class="fas fa-credit-card text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Payments</h4>
+                    <p class="text-sm text-gray-600">View and manage subscription payments and billing information.</p>
+                </a>
+                <a href="{{ route('admin.orders.index') }}"
+                    class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition duration-200 flex flex-col items-center text-center">
+                    <div
+                        class="w-20 h-20 rounded-full border-2 border-cyan-300 bg-gradient-to-br from-cyan-500 via-teal-500 to-green-500 flex items-center justify-center mb-4 shadow-lg">
+                        <i class="fas fa-shopping-cart text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Orders</h4>
+                    <p class="text-sm text-gray-600">View all completed orders and payment transactions.</p>
                 </a>
                 <a href="{{ route('admin.settings.index') }}"
                     class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition duration-200 flex flex-col items-center text-center">

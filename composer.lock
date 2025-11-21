@@ -1118,16 +1118,16 @@
         },
         {
             "name": "laravel/cashier",
-            "version": "v16.0.4",
+            "version": "v16.0.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/cashier-stripe.git",
-                "reference": "0b7a354745d4ca6aa6bfb24c1289b356bfecadff"
+                "reference": "9a43e809bd0729c98398672eb872f8cc2c42e2de"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/cashier-stripe/zipball/0b7a354745d4ca6aa6bfb24c1289b356bfecadff",
-                "reference": "0b7a354745d4ca6aa6bfb24c1289b356bfecadff",
+                "url": "https://api.github.com/repos/laravel/cashier-stripe/zipball/9a43e809bd0729c98398672eb872f8cc2c42e2de",
+                "reference": "9a43e809bd0729c98398672eb872f8cc2c42e2de",
                 "shasum": ""
             },
             "require": {
@@ -1205,7 +1205,7 @@
                 "issues": "https://github.com/laravel/cashier/issues",
                 "source": "https://github.com/laravel/cashier"
             },
-            "time": "2025-11-04T15:45:45+00:00"
+            "time": "2025-11-12T16:57:52+00:00"
         },
         {
             "name": "laravel/framework",

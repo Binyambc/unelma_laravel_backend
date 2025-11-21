@@ -18,6 +18,8 @@ class StripeController extends Controller
             'success_url' => ['required', 'string'],
             'cancel_url'  => ['required', 'string'],
             'subscription_name' => ['nullable', 'string', 'max:255'],
+            'service_name' => ['nullable', 'string'], // Add this
+            'plan_name' => ['nullable', 'string'],    // Add this
         ]);
 
         $user = $request->user();
@@ -53,6 +55,8 @@ class StripeController extends Controller
             'email' => $user->email,
             'subscription_name' => $subscriptionName,
             'product_id' => $data['product_id'] ?? null,
+            'service_name' => $data['service_name'] ?? null,  // Add this
+            'plan_name' => $data['plan_name'] ?? null,        // Add this
         ]);
 
         $session = $stripe->checkout->sessions->create([

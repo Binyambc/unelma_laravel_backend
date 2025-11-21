@@ -83,6 +83,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('services', ServicesController::class)->except(['show']);
 
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+        
+        // Orders Management
+        Route::get('/orders', [\App\Http\Controllers\Admin\OrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [\App\Http\Controllers\Admin\OrderController::class, 'show'])->name('orders.show');
 
         //Job Management
         Route::resource('carrers', CarrerController::class)->except(['show']);
