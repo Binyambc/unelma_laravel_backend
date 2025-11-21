@@ -86,10 +86,13 @@
             <!-- Product Image -->
             <div class="h-full">
                 <div class="bg-white rounded-lg shadow-md overflow-hidden h-full flex flex-col">
-                    @if ($product->image)
+                    @if($product->image)
                         <div class="w-full flex-1">
-                            <img src="{{ $product->image }}" alt="{{ $product->name }}"
-                                class="w-full h-full object-cover">
+                            <img 
+                                src="{{ $product->image }}" 
+                                alt="{{ $product->name }}"
+                                class="w-full h-full object-cover"
+                            >
                         </div>
                     @else
                         <div class="flex-1 bg-white p-12 flex items-center justify-center">

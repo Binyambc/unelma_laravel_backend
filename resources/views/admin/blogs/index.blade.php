@@ -66,6 +66,10 @@
                                                 <img src="{{ asset('storage/' . $blog->featured_image) }}"
                                                     alt="{{ $blog->title }}"
                                                     class="h-12 w-12 rounded object-cover mr-3">
+                                            @elseif ($blog->image_url)
+                                                <img src="{{ $blog->image_url }}" alt="{{ $blog->title }}"
+                                                class="h-12 w-12 rounded object-cover mr-3">
+                                            </div>
                                             @endif
                                             <div>
                                                 <div class="text-sm font-medium text-gray-900">
@@ -76,7 +80,7 @@
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm text-gray-900">{{ $blog->author->name }}</div>
+                                        <div class="text-sm text-gray-900"> {{ $blog->author_name }}</div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span
@@ -106,7 +110,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <div class="flex items-center space-x-2">
                                             <a href="{{ route('admin.blogs.edit', $blog->id) }}"
-                                                class="text-blue-600 hover:text-blue-900" title="Edit">
+                                                class="text-blue-600 hover:text-blue-900 blog-edit-link" title="Edit">
                                                 <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -120,7 +124,7 @@
                                                 onsubmit="return confirm('Are you sure you want to delete this blog post?')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-red-600 hover:text-red-900"
+                                                <button type="submit" class="text-[#E3E174] hover:text-[#E3E174]/80"
                                                     title="Delete">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                         viewBox="0 0 24 24">
@@ -160,7 +164,7 @@
                             <div class="grid grid-cols-2 gap-3 text-sm">
                                 <div>
                                     <p class="text-gray-500">Author</p>
-                                    <p class="font-medium text-gray-900">{{ $blog->author->name }}</p>
+                                    <p class="font-medium text-gray-900">{{   $blog->author_name }}</p>
                                 </div>
                                 <div>
                                     <p class="text-gray-500">Category</p>
@@ -188,11 +192,12 @@
                                     <p class="text-gray-500">Published</p>
                                     <p class="text-gray-900">{{ $blog->published_at ? $blog->published_at->format('M d, Y') : '-' }}</p>
                                 </div>
+                                
                             </div>
 
                             <div class="flex flex-wrap gap-3">
                                 <a href="{{ route('admin.blogs.edit', $blog->id) }}"
-                                    class="inline-flex items-center justify-center rounded-md border border-blue-600 px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white">
+                                    class="blog-edit-button inline-flex items-center justify-center rounded-md border border-blue-600 px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white">
                                     Edit
                                 </a>
                                 <form method="POST" action="{{ route('admin.blogs.destroy', $blog->id) }}"
@@ -201,10 +206,15 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit"
-                                        class="inline-flex items-center justify-center rounded-md border border-red-600 px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-600 hover:text-white">
+                                        class="inline-flex items-center justify-center rounded-md border border-[#E3E174] px-3 py-2 text-sm font-semibold text-[#E3E174] transition hover:bg-gray-50">
                                         Delete
                                     </button>
                                 </form>
+                                <a href="{{ route('admin.blogs.comments', $blog->id) }}" 
+                                    class="inline-flex items-center justify-center rounded-md border border-purple-600 px-3 py-2 text-sm font-semibold text-purple-600 transition hover:bg-purple-600 hover:text-white"
+                                    >
+                                     View Comments ({{ $blog->comments->count() }})
+                                 </a>
                             </div>
                         </div>
                     @endforeach

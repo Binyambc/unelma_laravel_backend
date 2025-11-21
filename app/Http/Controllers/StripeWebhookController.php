@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Cache;
-use Stripe\Webhook;
-use Symfony\Component\HttpFoundation\Response;
-use Laravel\Cashier\Cashier;
 use App\Models\User;
 use App\Models\Order;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Laravel\Cashier\Subscription;
+use Stripe\Webhook;
+use Symfony\Component\HttpFoundation\Response;
 
 class StripeWebhookController extends Controller
 {
@@ -95,12 +94,28 @@ class StripeWebhookController extends Controller
                 Log::info('Checkout session completed', [
                     'session_id' => $session->id,
                     'client_reference_id' => $session->client_reference_id,
-                    'metadata' => $session->metadata,
+                    'metadata' => (array) $session->metadata,
+                    'subscription' => $session->subscription ?? null,
+                    'customer' => $session->customer ?? null,
                 ]);
 
-                // Retrieve the user based on metadata
-                $userId = $session->metadata->user_id ?? $session->client_reference_id;
-                $user = User::find($userId);
+                // Try to get user from metadata first, then from customer
+                $userId = null;
+                if (isset($session->metadata->user_id)) {
+                    $userId = $session->metadata->user_id;
+                } elseif (isset($session->metadata['user_id'])) {
+                    $userId = $session->metadata['user_id'];
+                }
+
+                $user = null;
+                if ($userId) {
+                    $user = User::find($userId);
+                }
+
+                // If user not found by ID, try to find by Stripe customer ID
+                if (!$user && isset($session->customer)) {
+                    $user = User::where('stripe_id', $session->customer)->first();
+                }
 
                 if (!$user) {
                     // Try to find user by email if available
@@ -121,11 +136,23 @@ class StripeWebhookController extends Controller
                             // Get the subscription from Stripe
                             $stripeSubscription = $user->stripe()->subscriptions->retrieve($session->subscription);
 
-                            // Create or update the local subscription record
+                            // Get subscription name from metadata (improved handling from version_4.1)
+                            $subscriptionName = 'default';
+                            if (isset($stripeSubscription->metadata->subscription_name)) {
+                                $subscriptionName = $stripeSubscription->metadata->subscription_name;
+                            } elseif (isset($stripeSubscription->metadata->name)) {
+                                $subscriptionName = $stripeSubscription->metadata->name;
+                            } elseif (isset($session->metadata->subscription_name)) {
+                                $subscriptionName = $session->metadata->subscription_name;
+                            } elseif (isset($session->metadata['subscription_name'])) {
+                                $subscriptionName = $session->metadata['subscription_name'];
+                            }
+
+                            // Create or update the local subscription record (with service_name/plan_name from version_4)
                             $user->subscriptions()->updateOrCreate(
                                 ['stripe_id' => $stripeSubscription->id],
                                 [
-                                    'name' => $stripeSubscription->metadata->subscription_name ?? $stripeSubscription->metadata->name ?? 'default',
+                                    'name' => $subscriptionName,
                                     'service_name' => $stripeSubscription->metadata->service_name ?? $session->metadata->service_name ?? null,
                                     'plan_name' => $stripeSubscription->metadata->plan_name ?? $session->metadata->plan_name ?? null,
                                     'stripe_status' => $stripeSubscription->status,
@@ -135,7 +162,11 @@ class StripeWebhookController extends Controller
                                     'ends_at' => null, // Reset ends_at for new subscriptions
                                 ]
                             );
-                            Log::info('Subscription created/updated via webhook for user', ['user_id' => $user->id, 'subscription_id' => $stripeSubscription->id]);
+                            Log::info('Subscription created/updated via webhook for user', [
+                                'user_id' => $user->id,
+                                'subscription_id' => $stripeSubscription->id,
+                                'status' => $stripeSubscription->status,
+                            ]);
                         } catch (\Exception $e) {
                             Log::error('Failed to create/update subscription via webhook', [
                                 'user_id' => $user->id,
@@ -145,7 +176,7 @@ class StripeWebhookController extends Controller
                         }
                     }
 
-                    // Create order record for completed checkout
+                    // Create order record for completed checkout (from version_4)
                     if ($session->payment_status === 'paid' && $session->amount_total) {
                         try {
                             Order::updateOrCreate(
@@ -196,7 +227,7 @@ class StripeWebhookController extends Controller
                     'status' => $stripeSubscription->status,
                 ]);
 
-                // Find user by Stripe customer ID
+                // Find the user by Stripe customer ID
                 $user = User::where('stripe_id', $stripeSubscription->customer)->first();
 
                 if ($user) {
@@ -214,9 +245,15 @@ class StripeWebhookController extends Controller
                             'ends_at' => null,
                         ]
                     );
-                    Log::info('Subscription created/updated via webhook', ['user_id' => $user->id, 'subscription_id' => $stripeSubscription->id]);
+                    Log::info('Subscription created/updated via customer.subscription.created event', [
+                        'user_id' => $user->id,
+                        'subscription_id' => $stripeSubscription->id,
+                    ]);
                 } else {
-                    Log::warning('Subscription created but user not found', ['customer' => $stripeSubscription->customer]);
+                    Log::warning('User not found for subscription created event', [
+                        'stripe_customer_id' => $stripeSubscription->customer,
+                        'subscription_id' => $stripeSubscription->id,
+                    ]);
                 }
                 break;
 
@@ -244,7 +281,10 @@ class StripeWebhookController extends Controller
                     $subscription->save();
                     Log::info('Local subscription status updated', ['subscription_id' => $subscription->id, 'new_status' => $subscription->stripe_status]);
                 } else {
-                    Log::warning('Subscription status event received but subscription not found locally', ['subscription_id' => $stripeSubscription->id]);
+                    Log::warning('Subscription not found for status update', [
+                        'stripe_subscription_id' => $stripeSubscription->id,
+                        'event_type' => $event->type,
+                    ]);
                 }
                 break;
 
@@ -303,5 +343,3 @@ class StripeWebhookController extends Controller
         }
     }
 }
-
-

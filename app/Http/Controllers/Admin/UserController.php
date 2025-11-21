@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\UserCreatedSuccessfully;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -80,6 +81,7 @@ class UserController extends Controller
             'is_admin' => $request->boolean('is_admin'),
             'profile_picture' => $profilePicturePath,
         ]);
+
 
         // Send login details email (existing)
         try {

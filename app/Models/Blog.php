@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Blog extends Model
@@ -14,6 +15,7 @@ class Blog extends Model
         'excerpt',
         'content',
         'featured_image',
+        'image_url',
         'author_id',
         'category',
         'tags',
@@ -69,6 +71,12 @@ class Blog extends Model
         return $this->belongsTo(User::class, 'author_id');
     }
 
+   // All comments for this blog
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class)->latest();
+    }
+  
     /**
      * Get the route key name
      */
