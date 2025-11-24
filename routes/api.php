@@ -35,12 +35,14 @@ Route::get('/blogs/recent/list', [ApiBlogController::class, 'recent']);
 Route::get('/blogs/popular/list', [ApiBlogController::class, 'popular']);
 Route::get('/blogs/latest', [ApiBlogController::class, 'latest']);
 Route::get('/blogs/{blog}/comments', [BlogCommentController::class, 'index']);
-Route::post('/blogs/{blog}/comments', [BlogCommentController::class, 'store']);
 
-
+// Protected Blog Comment Route (prioritized for authenticated users)
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/blogs/{id}/comments', [ApiCommentController::class, 'store']);
 });
+
+// Public Blog Comment Route (for guest comments - comes after protected route)
+Route::post('/blogs/{blog}/comments', [BlogCommentController::class, 'store']);
 
 // Public Product Routes
 Route::get('/products', [ApiProductController::class, 'index']);

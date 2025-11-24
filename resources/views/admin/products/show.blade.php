@@ -89,7 +89,7 @@
                     @if($product->image)
                         <div class="w-full flex-1">
                             <img 
-                                src="{{ $product->image }}" 
+                                src="{{ asset('storage/' . $product->image) }}" 
                                 alt="{{ $product->name }}"
                                 class="w-full h-full object-cover"
                             >

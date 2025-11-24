@@ -37,7 +37,8 @@ class Product extends Model
                 return null;
             }
 
-            return Storage::url($this->image);
+            // Always use asset() to ensure full URL with domain
+            return asset('storage/'.$this->image);
         } catch (\Exception $e) {
             \Log::warning('Failed to generate image URL for product: '.$e->getMessage());
 

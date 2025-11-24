@@ -92,7 +92,7 @@
                     @if($service->image)
                         <div class="w-full flex-1">
                             <img 
-                                src="{{ $service->image }}" 
+                                src="{{ asset('storage/' . $service->image) }}" 
                                 alt="{{ $service->name }}"
                                 class="w-full h-full object-cover"
                             >

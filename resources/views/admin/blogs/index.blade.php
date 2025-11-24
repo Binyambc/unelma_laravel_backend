@@ -69,7 +69,6 @@
                                             @elseif ($blog->image_url)
                                                 <img src="{{ $blog->image_url }}" alt="{{ $blog->title }}"
                                                 class="h-12 w-12 rounded object-cover mr-3">
-                                            </div>
                                             @endif
                                             <div>
                                                 <div class="text-sm font-medium text-gray-900">
