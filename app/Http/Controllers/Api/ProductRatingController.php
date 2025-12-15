@@ -35,14 +35,14 @@ class ProductRatingController extends Controller
         $productId = $validated['productId'];
         $product = Product::findOrFail($productId);
 
-        // Check if user has purchased this product
-        // if (!$user->hasPurchasedProduct($product)) {
-        //     return response()->json([
-        //         'success' => false,
-        //         'message' => 'You can only rate products you have purchased.',
-        //         'error' => 'purchase_required',
-        //     ], 403);
-        // }
+        // Check if user has purchased this product (subscription or one-time purchase)
+        if (!$user->hasPurchasedProduct($product)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You can only rate products that you have purchased.',
+                'error' => 'purchase_required',
+            ], 400);
+        }
 
         // Check if user already has a rating for this product
         $existingRating = ProductRating::where('product_id', $productId)

@@ -80,14 +80,27 @@ class User extends Authenticatable
 
     /**
      * Check if user has purchased a specific product.
-     * 
-     * Note: This checks payment subscriptions (Stripe), not newsletter/email subscriptions (Unelma Mail).
-     * A product is considered purchased if the user has an active payment subscription
-     * with the product's stripe_price_id.
+     *
+     * A product is considered purchased if EITHER:
+     * - The user has a completed one-time purchase record referencing this product, OR
+     * - The user has a payment subscription (Stripe) with this product's stripe_price_id.
+     *
+     * Note: This checks payment subscriptions and one-time purchases (Stripe),
+     * not newsletter/email subscriptions (Unelma Mail).
      */
     public function hasPurchasedProduct(Product $product): bool
     {
-        // If product doesn't have a stripe_price_id, it's free or not purchasable
+        // First, check one-time purchases table for this product
+        $hasOneTimePurchase = $this->purchases()
+            ->where('product_id', $product->id)
+            ->where('status', 'completed')
+            ->exists();
+
+        if ($hasOneTimePurchase) {
+            return true;
+        }
+
+        // If product doesn't have a stripe_price_id, we can't match it to a subscription
         if (!$product->stripe_price_id) {
             return false;
         }
