@@ -44,3 +44,17 @@ class NewsletterSubscriber extends Model
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+

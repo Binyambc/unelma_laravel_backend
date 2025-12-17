@@ -4,19 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
     protected $fillable = [
-        'name',
-        'category',
-        'sku',
-        'highlights',
-        'rating',
-        'rating_count',
-        'image_url',
+        'name','category','sku','highlights','rating','rating_count','image_url',
         'description',
         'price',
         'stripe_price_id',
@@ -54,10 +47,10 @@ class Product extends Model
             // This is a relative path that works with the storage symlink
             return Storage::url($this->image);
         } catch (\Exception $e) {
-            Log::warning('Failed to generate image URL for product: ' . $e->getMessage());
+            \Log::warning('Failed to generate image URL for product: '.$e->getMessage());
 
             // Fallback: construct the path manually
-            return $this->image ? '/storage/' . ltrim($this->image, '/') : null;
+            return $this->image ? '/storage/'.ltrim($this->image, '/') : null;
         }
     }
 
@@ -67,24 +60,33 @@ class Product extends Model
             ->where('favorite_type', Favorite::TYPE_PRODUCT);
     }
 
-    /**
-     * Get all ratings for this product
-     */
     public function ratings(): HasMany
     {
         return $this->hasMany(ProductRating::class);
     }
 
     /**
-     * Recalculate and update the average rating and count
+     * Update average rating and count
      */
     public function updateAverageRating(): void
     {
-        $ratings = $this->ratings();
-
+        // Get fresh count and average from database
+        $stats = ProductRating::where('product_id', $this->id)
+            ->selectRaw('COUNT(*) as count, AVG(rating) as average')
+            ->first();
+        
+        $count = $stats->count ?? 0;
+        $average = $count > 0 ? round($stats->average, 2) : 0;
+        
         $this->update([
-            'rating' => round($ratings->avg('rating') ?? 0, 2),
-            'rating_count' => $ratings->count(),
+            'rating' => $average,
+            'rating_count' => $count,
+        ]);
+
+        \Log::info('Product rating updated', [
+            'product_id' => $this->id,
+            'rating' => $average,
+            'rating_count' => $count,
         ]);
     }
 }

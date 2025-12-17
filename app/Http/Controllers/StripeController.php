@@ -282,7 +282,6 @@ class StripeController extends Controller
                 ]],
                 'success_url' => $successUrl.'?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => $cancelUrl,
-                'client_reference_id' => $data['product_id'] ?? null,
                 'metadata' => $metadata,
             ];
             
@@ -290,7 +289,7 @@ class StripeController extends Controller
             if ($checkoutMode === 'payment') {
                 $sessionParams['payment_intent_data'] = [
                     'metadata' => array_merge($metadata, [
-                        'checkout_session_id' => '{CHECKOUT_SESSION_ID}', // Will be replaced by Stripe
+                        'checkout_session_id' => '{CHECKOUT_SESSION_ID}',
                     ]),
                 ];
             }
@@ -302,6 +301,12 @@ class StripeController extends Controller
                         'type' => $subscriptionName,
                     ]),
                 ];
+            }
+
+            // Only add client_reference_id if we have a valid value
+            $clientReferenceId = $resolvedProductId ?? $resolvedServiceId ?? $resolvedPlanId;
+            if ($clientReferenceId) {
+                $sessionParams['client_reference_id'] = $clientReferenceId;
             }
 
             $session = $stripe->checkout->sessions->create($sessionParams);

@@ -168,12 +168,13 @@
                     </div>
                     <div class="bg-white rounded-lg shadow-sm border border-emerald-200 p-4 sm:p-5 col-span-2 md:col-span-1">
                         <div class="flex items-center justify-between mb-2 sm:mb-3">
-                            <p class="text-xs font-semibold uppercase text-gray-500">Revenue</p>
+                            <p class="text-xs font-semibold uppercase text-gray-500">Total Revenue</p>
                             <div class="w-10 h-10 sm:w-12 sm:h-12 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0">
                                 <i class="fa-solid fa-dollar-sign text-emerald-600 text-sm sm:text-base"></i>
                             </div>
                         </div>
-                        <p class="text-2xl sm:text-3xl font-bold text-emerald-600">${{ number_format($purchaseSummary['total_revenue'] ?? 0, 2) }}</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-emerald-600">${{ number_format($totalRevenue ?? 0, 2) }}</p>
+                        <p class="text-xs text-gray-500 mt-1">Subscriptions + Purchases</p>
                     </div>
                 </div>
             @endif

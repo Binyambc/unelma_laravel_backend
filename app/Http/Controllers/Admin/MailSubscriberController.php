@@ -20,7 +20,7 @@ class MailSubscriberController extends Controller
     {
         $perPage = min(max((int) $request->input('per_page', 20), 5), 100);
         $page = max((int) $request->input('page', 1), 1);
-        $status = $request->input('status') ?: null;
+        $status = $request->input('status');
 
         $subscribers = collect();
         $meta = null;
@@ -38,11 +38,30 @@ class MailSubscriberController extends Controller
                 $subscribersData = $response;
             }
 
+            // Log the first subscriber's fields to help debug date field name
+            if (!empty($subscribersData) && isset($subscribersData[0])) {
+                \Log::info('Unelma Mail subscriber fields available', [
+                    'fields' => array_keys($subscribersData[0]),
+                    'sample_data' => $subscribersData[0],
+                ]);
+            }
+
             $subscribers = collect($subscribersData)
                 ->map(function (array $subscriber): array {
+                    // Try multiple date field variations from Unelma Mail API
                     $createdAt = data_get($subscriber, 'created_at') 
                         ?? data_get($subscriber, 'createdAt')
-                        ?? data_get($subscriber, 'CREATED_AT');
+                        ?? data_get($subscriber, 'CREATED_AT')
+                        ?? data_get($subscriber, 'date_added')
+                        ?? data_get($subscriber, 'DATE_ADDED')
+                        ?? data_get($subscriber, 'dateAdded')
+                        ?? data_get($subscriber, 'subscribed_at')
+                        ?? data_get($subscriber, 'SUBSCRIBED_AT')
+                        ?? data_get($subscriber, 'subscribedAt')
+                        ?? data_get($subscriber, 'subscribe_date')
+                        ?? data_get($subscriber, 'SUBSCRIBE_DATE')
+                        ?? data_get($subscriber, 'updated_at')
+                        ?? data_get($subscriber, 'UPDATED_AT');
 
                     try {
                         $createdAt = $createdAt ? Carbon::parse($createdAt) : null;

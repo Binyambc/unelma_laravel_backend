@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BlogController as ApiBlogController;
+
+use App\Http\Controllers\Api\BlogCommentController;
+
+
 use App\Http\Controllers\Api\CareerController as ApiCareerController;
 use App\Http\Controllers\Api\CommentController as ApiCommentController;
 use App\Http\Controllers\Api\ContactController as ApiContactController;
@@ -31,6 +35,28 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])
     ->name('stripe.webhook.api');
 
+// Debug endpoint to test Stripe connection (remove in production)
+Route::get('/stripe/test', function () {
+    try {
+        $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
+        $account = $stripe->accounts->retrieve('self');
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Stripe connection successful',
+            'account_id' => $account->id ?? 'unknown',
+            'webhook_configured' => !empty(config('services.stripe.webhook_secret')),
+            'environment' => app()->environment(),
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Stripe connection failed',
+            'error' => $e->getMessage(),
+        ], 500);
+    }
+});
+
 // Alternative webhook route for compatibility
 Route::post('/webhook/stripe', [StripeWebhookController::class, 'handle'])
     ->name('stripe.webhook.api.alternative');
@@ -54,10 +80,12 @@ Route::get('/blogs/latest', [ApiBlogController::class, 'latest']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/blogs/{id}/comments', [ApiCommentController::class, 'store']);
 
-    // Product Ratings (protected - require authentication)
+    // Product Ratings (authenticated)
     Route::post('/products/rate', [ProductRatingController::class, 'rate']);
-    Route::get('/products/{productId}/my-rating', [ProductRatingController::class, 'getUserRating']);
-    Route::delete('/products/{productId}/my-rating', [ProductRatingController::class, 'deleteUserRating']);
+    Route::put('/products/rate', [ProductRatingController::class, 'rate']);  // Also allow PUT for updates
+    Route::patch('/products/rate', [ProductRatingController::class, 'rate']); // Also allow PATCH for updates
+    Route::get('/products/{productId}/ratings/mine', [ProductRatingController::class, 'show']);
+    Route::delete('/products/{productId}/ratings', [ProductRatingController::class, 'destroy']);
 });
 
 // Public Product Routes
@@ -65,8 +93,24 @@ Route::get('/products', [ApiProductController::class, 'index']);
 Route::get('/products/{id}', [ApiProductController::class, 'show']);
 Route::get('/products/featured/list', [ApiProductController::class, 'featured']);
 
-// Public Product Rating Route - anyone can view ratings
-Route::get('/products/{productId}/ratings', [ProductRatingController::class, 'getProductRatings']);
+// Public Product Ratings (view ratings)
+Route::get('/products/{productId}/ratings', [ProductRatingController::class, 'index']);
+
+// Debug endpoint to test rating (remove in production)
+Route::post('/products/{productId}/ratings/test', function (Request $request, $productId) {
+    return response()->json([
+        'success' => true,
+        'message' => 'Rating endpoint is reachable',
+        'received' => [
+            'productId' => $productId,
+            'body' => $request->all(),
+            'headers' => [
+                'content_type' => $request->header('Content-Type'),
+                'authorization' => $request->header('Authorization') ? 'present' : 'missing',
+            ],
+        ],
+    ]);
+});
 
 // Public Page Routes
 Route::get('/pages', [ApiPageController::class, 'index']);
@@ -89,7 +133,10 @@ Route::post('/contact', [ApiContactController::class, 'submit']); // Alias for f
 
 // Public Vacancy Routes
 Route::get('/vacancies', [ApiCareerController::class, 'index']);
+
+
 Route::post('/vacancies', [ApiCareerController::class, 'apply']);
+
 
 
 // Handle successful checkout - process subscription if webhook didn't

@@ -50,10 +50,10 @@
             <p class="px-3 text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
                 Manage
             </p>
-            <a href="{{ route('admin.carrers.index') }}"
-                class="group flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-all duration-200 @if (request()->routeIs('admin.carrers.*')) bg-blue-50 text-blue-700 border-l-4 border-blue-600 @else text-gray-700 hover:bg-gray-50 hover:text-gray-900 @endif">
+            <a href="{{ route('admin.careers.index') }}"
+                class="group flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold transition-all duration-200 @if (request()->routeIs('admin.careers.*')) bg-blue-50 text-blue-700 border-l-4 border-blue-600 @else text-gray-700 hover:bg-gray-50 hover:text-gray-900 @endif">
                 <div
-                    class="w-8 h-8 rounded-lg flex items-center justify-center @if (request()->routeIs('admin.carrers.*')) bg-blue-100 text-blue-600 @else bg-gray-100 text-gray-600 group-hover:bg-gray-200 @endif transition-all">
+                    class="w-8 h-8 rounded-lg flex items-center justify-center @if (request()->routeIs('admin.careers.*')) bg-blue-100 text-blue-600 @else bg-gray-100 text-gray-600 group-hover:bg-gray-200 @endif transition-all">
                     <i class="fa-solid fa-briefcase text-sm"></i>
                 </div>
                 Vacancies & Careers
@@ -253,96 +253,205 @@
     </div>
 </aside>
 
-{{-- //User Account Model here --}}
-<div id="userModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
-    <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
-        <div class="flex justify-between items-center pb-3 border-b">
-            <h3 class="text-lg font-semibold text-gray-900">Your Account Details</h3>
-            <button onclick="closeUserModal()" class="text-gray-400 hover:text-gray-600">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
-                    </path>
-                </svg>
-            </button>
-        </div>
-        <div class="flex-col gap-6">
-            <div class="flex gap-2">
-                @if ($user?->profile_picture)
-                    <img src="{{ asset('storage/' . $user->profile_picture) }}" alt="{{ $user->name }}"
-                        class="h-20 w-20 rounded-full object-cover border border-gray-300">
-                @else
-                    <div
-                        class="h-20 w-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-lg font-semibold">
-                        {{ $userInitial }}
+{{-- User Account Modal --}}
+<div id="userModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+    {{-- Backdrop --}}
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="closeUserModal()"></div>
+    
+    {{-- Modal Container --}}
+    <div class="fixed inset-0 overflow-y-auto">
+        <div class="flex min-h-full items-center justify-center p-4">
+            {{-- Modal Content --}}
+            <div class="relative w-full max-w-lg transform rounded-2xl bg-white shadow-2xl transition-all">
+                {{-- Header --}}
+                <div class="relative px-6 pt-6 pb-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-gray-900">Account Settings</h3>
+                        <button onclick="closeUserModal()" 
+                            class="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
                     </div>
-                @endif
-                <div>
-                    <h2><strong>Name: </strong>{{ $user->name }}</h2>
-                    <div>
-                        <h2><strong>Email: </strong>{{ $user->email }}</h2>
-                        @if (isset($user->email_verified_at))
-                            <span
-                                class="inline-flex justify-center items-center px-2 py-0.5 rounded-full bg-green-100 text-[9px] font-semibold text-green-800 border border-green-200">
-                                <i class="fa-solid fa-check-circle text-[8px] mr-1"></i>Verified
-                            </span>
-                        @else
-                            <a href="{{ route('verify.user') }}"
-                                class="bg-blue-50 text-blue-700 p-[2px] rounded-sm">Click to Verify Your
-                                email</a>
-                        @endif
+                </div>
+
+                {{-- Profile Section --}}
+                <div class="px-6 pb-6">
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl">
+                        {{-- Avatar --}}
+                        <div class="relative flex-shrink-0">
+                            @if ($user?->profile_picture)
+                                <img src="{{ asset('storage/' . $user->profile_picture) }}" alt="{{ $user->name }}"
+                                    class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border-4 border-white shadow-lg">
+                            @else
+                                <div class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl sm:text-3xl font-bold shadow-lg border-4 border-white">
+                                    {{ $userInitial }}
+                                </div>
+                            @endif
+                            {{-- Online indicator --}}
+                            <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 border-3 border-white rounded-full shadow"></div>
+                        </div>
+
+                        {{-- User Info --}}
+                        <div class="flex-1 text-center sm:text-left min-w-0">
+                            <h4 class="text-lg font-bold text-gray-900 truncate">{{ $user->name }}</h4>
+                            <p class="text-sm text-gray-500 truncate">{{ $user->email }}</p>
+                            
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2">
+                                {{-- Role Badge --}}
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+                                    <i class="fa-solid fa-shield-halved mr-1.5 text-[10px]"></i>
+                                    {{ ucfirst(str_replace('_', ' ', $user->role)) }}
+                                </span>
+                                
+                                {{-- Verification Badge --}}
+                                @if ($user->email_verified_at)
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                                        <i class="fa-solid fa-check-circle mr-1.5 text-[10px]"></i>
+                                        Verified
+                                    </span>
+                                @else
+                                    <a href="{{ route('verify.send') }}" 
+                                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 transition-colors">
+                                        <i class="fa-solid fa-exclamation-circle mr-1.5 text-[10px]"></i>
+                                        Verify Email
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
                     </div>
-                    <h2><strong>role: </strong>{{ $user->role }}</h2>
+                </div>
+
+                {{-- Divider --}}
+                <div class="border-t border-gray-200"></div>
+
+                {{-- Update Form --}}
+                <div class="px-6 py-6">
+                    <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Update Profile</h4>
+                    
+                    <form action="{{ route('admin.users.update', $user->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                        @csrf
+                        @method('PUT')
+                        
+                        {{-- Name Input --}}
+                        <div>
+                            <label for="modal_name" class="block text-sm font-medium text-gray-700 mb-1.5">
+                                Full Name
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-user text-gray-400 text-sm"></i>
+                                </div>
+                                <input type="text" name="name" id="modal_name" 
+                                    value="{{ $user->name }}"
+                                    placeholder="Enter your name"
+                                    class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow text-sm">
+                            </div>
+                        </div>
+
+                        {{-- Email Input --}}
+                        <div>
+                            <label for="modal_email" class="block text-sm font-medium text-gray-700 mb-1.5">
+                                Email Address
+                            </label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa-solid fa-envelope text-gray-400 text-sm"></i>
+                                </div>
+                                <input type="email" name="email" id="modal_email" 
+                                    value="{{ $user->email }}"
+                                    placeholder="Enter your email"
+                                    class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow text-sm">
+                            </div>
+                        </div>
+
+                        {{-- Profile Picture Upload --}}
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1.5">
+                                Profile Picture
+                            </label>
+                            <div class="flex items-center gap-4">
+                                {{-- Preview --}}
+                                <div class="flex-shrink-0">
+                                    <img src="{{ $user->profile_picture ? asset('storage/' . $user->profile_picture) : '' }}" 
+                                        alt="Preview" 
+                                        id="modal_image_preview"
+                                        class="h-16 w-16 rounded-xl object-cover border-2 border-gray-200 bg-gray-100 {{ $user->profile_picture ? '' : 'hidden' }}">
+                                    <div id="modal_image_placeholder" 
+                                        class="h-16 w-16 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center bg-gray-50 {{ $user->profile_picture ? 'hidden' : '' }}">
+                                        <i class="fa-solid fa-image text-gray-400"></i>
+                                    </div>
+                                </div>
+                                
+                                {{-- Upload Button --}}
+                                <div class="flex-1">
+                                    <label for="modal_photo" 
+                                        class="flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-300 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
+                                        <i class="fa-solid fa-cloud-arrow-up text-gray-500"></i>
+                                        <span class="text-sm text-gray-700">Choose file</span>
+                                    </label>
+                                    <input type="file" name="profile_picture" id="modal_photo" 
+                                        accept="image/*"
+                                        class="hidden"
+                                        onchange="handleImagePreview(this)">
+                                    <p class="text-xs text-gray-500 mt-1">PNG, JPG, GIF up to 2MB</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Action Buttons --}}
+                        <div class="flex flex-col-reverse sm:flex-row gap-3 pt-4">
+                            <button type="button" onclick="closeUserModal()"
+                                class="flex-1 sm:flex-none px-5 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-xl hover:bg-gray-50 transition-colors text-sm">
+                                Cancel
+                            </button>
+                            <button type="submit"
+                                class="flex-1 sm:flex-none px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl transition-colors text-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-check"></i>
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
-            {{-- @if (!$user->role == 'super_admin') --}}
-            <div class="mt-3">
-                <form action="{{ route('admin.users.update', $user->id) }}" class="flex flex-col gap-1"
-                    enctype="multipart/form-data" method="POST">
-                    @csrf
-                    @method('PUT')
-                    <div>
-                        <label for="name" class="">Name:</label>
-                        <input type="text" name="name" id="name" placeholder="Update Your Name"
-                            class="rounded-sm px-2">
-                    </div>
-                    <div>
-                        <label for="email">Email:</label>
-                        <input type="text" name="email" id="email" placeholder="Update Your email"
-                            class="rounded-sm px-2">
-                    </div>
-                    <div>
-                        <div><img src="" alt="Preview Profile Picture" id='image' width="200px" />
-                        </div>
-                        <label for="photo">Upload Your photo:</label>
-                        <input type="file" name="profile_picture" id="photo" placeholder="Upload your photo"
-                            onchange="document.getElementById('image').src=window.URL.createObjectURL(this.files[0])">
-                    </div>
-                    <input type="submit" value="Update"
-                        class="p-2 bg-blue-50 text-blue-700 w-fit rounded-md cursor-pointer">
-                </form>
-            </div>
-            {{-- @else
-                <h2> You cannot edit the super Admin things here</h2>
-            @endif --}}
-        </div>
-        <div class="flex justify-end space-x-3 mt-6 pt-4">
-            <button onclick="closeUserModal()"
-                class="px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-gray-400 transition duration-200">
-                Close
-            </button>
         </div>
     </div>
 </div>
 
-
-{{-- //script for User Modal --}}
+{{-- Script for User Modal --}}
 <script>
     function openUserModal(userId) {
-        document.getElementById('userModal').classList.remove('hidden');
+        const modal = document.getElementById('userModal');
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
     }
 
     function closeUserModal() {
-        userModal
-        document.getElementById('userModal').classList.add('hidden');
+        const modal = document.getElementById('userModal');
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
     }
+
+    function handleImagePreview(input) {
+        const preview = document.getElementById('modal_image_preview');
+        const placeholder = document.getElementById('modal_image_placeholder');
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // Close modal on escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeUserModal();
+        }
+    });
 </script>

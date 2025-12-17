@@ -24,6 +24,13 @@ class PaymentController extends Controller
         $purchases = null;
         $subscriptionSummary = [];
         $purchaseSummary = [];
+        
+        // Calculate total revenue from all sources
+        $subscriptionRevenue = Subscription::whereIn('stripe_status', ['active', 'trialing'])
+            ->whereNotNull('amount')
+            ->sum('amount');
+        $purchaseRevenue = Purchase::where('status', 'completed')->sum('amount');
+        $totalRevenue = $subscriptionRevenue + $purchaseRevenue;
 
         // Load subscriptions if needed
         if ($type === 'all' || $type === 'subscriptions') {
@@ -46,6 +53,7 @@ class PaymentController extends Controller
                 'trialing' => Subscription::where('stripe_status', 'trialing')->count(),
                 'past_due' => Subscription::where('stripe_status', 'past_due')->count(),
                 'canceled' => Subscription::whereIn('stripe_status', ['canceled', 'incomplete_expired'])->count(),
+                'total_revenue' => $subscriptionRevenue,
             ];
         }
 
@@ -65,7 +73,7 @@ class PaymentController extends Controller
                 'completed' => Purchase::where('status', 'completed')->count(),
                 'refunded' => Purchase::where('status', 'refunded')->count(),
                 'failed' => Purchase::where('status', 'failed')->count(),
-                'total_revenue' => Purchase::where('status', 'completed')->sum('amount'),
+                'total_revenue' => $purchaseRevenue,
             ];
         }
 
@@ -75,6 +83,9 @@ class PaymentController extends Controller
             'purchases' => $purchases,
             'subscriptionSummary' => $subscriptionSummary,
             'purchaseSummary' => $purchaseSummary,
+            'totalRevenue' => $totalRevenue,
+            'subscriptionRevenue' => $subscriptionRevenue,
+            'purchaseRevenue' => $purchaseRevenue,
             'status' => $status,
         ]);
     }

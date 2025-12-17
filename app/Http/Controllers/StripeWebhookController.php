@@ -158,7 +158,9 @@ class StripeWebhookController extends Controller
 
     protected function processEvent($event): Response
     {
-        // Process webhook event
+        // Initialize Stripe client for use throughout event processing
+        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+        $stripe = new \Stripe\StripeClient(config('services.stripe.secret'));
         
         switch ($event->type) {
             case 'checkout.session.completed':
@@ -173,7 +175,6 @@ class StripeWebhookController extends Controller
                 // Retrieve the full session from Stripe API with expansions
                 // This ensures we get subscription and customer data even if not in webhook payload
                 try {
-                    $stripe = \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
                     $session = \Stripe\Checkout\Session::retrieve($sessionId, [
                         'expand' => ['subscription', 'customer', 'subscription.latest_invoice', 'line_items'],
                     ]);
