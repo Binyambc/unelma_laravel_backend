@@ -15,9 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email');
-            $table->foreignId('career_id')->constrained();
-            $table->foreignId('user_id')->constrained();
+            $table->foreignId('career_id')->constrained()->onDelete('cascade');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('CV');
+            $table->string('is_read')->default(false);
             $table->longText('cover_text');
             $table->timestamps();
         });

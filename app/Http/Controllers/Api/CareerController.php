@@ -40,7 +40,7 @@ class CareerController extends Controller
                     'email' => $request->email,
                     "career_id" => $request->career_id,
                     // "career_id" => $request->user()->id,
-                    'user_id' => 2,
+                    'user_id' => $request->user()->id,
                     // 'user_id' => $request->user()->id,
                     "CV" => $path,
                     'cover_text' => $request->cover_letter,
