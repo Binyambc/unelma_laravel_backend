@@ -121,7 +121,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Job Management
         Route::resource('careers', CareerController::class)->except(['show']);
         Route::get('applied', [CareerApplyController::class, 'applied'])->name('careers.applied');
-        Route::delete('applied', [CareerApplyController::class, 'delete'])->name('careers.delete');
+        Route::delete('applied/{applied_people}', [CareerApplyController::class, 'delete'])->name('careers.delete');
+        Route::post('applied/read/{applied_people}', [CareerApplyController::class, 'read'])->name('careers.read');
 
         // Contact Messages
         Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('contact-messages.index');

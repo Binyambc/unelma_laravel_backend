@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Career;
 use App\Models\Career_Apply;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -24,5 +23,11 @@ class CareerApplyController extends Controller
         return redirect()
             ->route('admin.careers.applied')
             ->with('success', 'Application deleted successfully');
+    }
+
+    public function read(Career_Apply $applied_people)
+    {
+        $applied_people->update(['is_read' => true]);
+        return back()->with('success', '✅ application Marked as read successfully');
     }
 }

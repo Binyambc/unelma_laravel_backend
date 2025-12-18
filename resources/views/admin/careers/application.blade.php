@@ -127,19 +127,19 @@
                                     </td>
                                     <td class="px-4 lg:px-6 py-4 whitespace-nowrap text-sm">
                                         <div class="flex items-center justify-end gap-2">
-                                            <button type="button" onclick="openMessageModal({{ $applied_people->id }})"
+                                            <button type="button" onclick="openCareerModal({{ $applied_people->id }})"
                                                 class="inline-flex items-center rounded-lg border border-blue-200 px-2 lg:px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 whitespace-nowrap">
                                                 <span class="hidden lg:inline">View</span>
                                                 <span class="lg:hidden">View</span>
                                             </button>
-                                            <button type="button" onclick="openReplyModal({{ $applied_people->id }})"
+                                            <button type="button"
+                                                onclick="openCareerReplyModal({{ $applied_people->id }})"
                                                 class="inline-flex items-center rounded-lg border border-emerald-200 px-2 lg:px-3 py-1.5 text-xs font-semibold text-emerald-600 transition hover:bg-emerald-50 whitespace-nowrap">
                                                 <span class="hidden lg:inline">Reply</span>
                                                 <span class="lg:hidden">Reply</span>
                                             </button>
                                             @if (!$applied_people->is_read)
-                                                <form
-                                                    action="{{ route('admin.contact-messages.read', $applied_people->id) }}"
+                                                <form action="{{ route('admin.careers.read', $applied_people->id) }}"
                                                     method="POST" class="inline">
                                                     @csrf
                                                     <button type="submit"
@@ -149,8 +149,7 @@
                                                     </button>
                                                 </form>
                                             @endif
-                                            <form
-                                                action="{{ route('admin.contact-messages.destroy', $applied_people->id) }}"
+                                            <form action="{{ route('admin.careers.delete', $applied_people->id) }}"
                                                 method="POST" class="inline"
                                                 onsubmit="return confirm('Are you sure you want to delete this Application?');">
                                                 @csrf
@@ -209,8 +208,8 @@
                                     <p class="font-medium text-gray-900">{{ $applied_people->name }}</p>
                                 </div>
                                 <div>
-                                    <p class="text-xs text-gray-500 mb-1">Email</p>
-                                    <p class="text-gray-900 break-all">{{ $applied_people->email }}</p>
+                                    <p class="text-xs text-gray-500 mb-1">Applied For</p>
+                                    <p class="text-gray-900 break-all">{{ $applied_people->career->name }}</p>
                                 </div>
                                 <div>
                                     <p class="text-xs text-gray-500 mb-1">Status</p>
@@ -230,18 +229,18 @@
 
                             <!-- Actions -->
                             <div class="flex flex-col gap-2 pt-2">
-                                <button type="button" onclick="openMessageModal({{ $applied_people->id }})"
+                                <button type="button" onclick="openCareerModal({{ $applied_people->id }})"
                                     class="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-50">
                                     <i class="fa-solid fa-eye"></i>
                                     View Message
                                 </button>
-                                <button type="button" onclick="openReplyModal({{ $applied_people->id }})"
+                                <button type="button" onclick="openCareerReplyModal({{ $applied_people->id }})"
                                     class="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-600 transition hover:bg-emerald-50">
                                     <i class="fa-solid fa-reply"></i>
                                     Reply
                                 </button>
                                 @if (!$applied_people->is_read)
-                                    <form action="{{ route('admin.contact-messages.read', $applied_people->id) }}"
+                                    <form action="{{ route('admin.careers.read', $applied_people->id) }}"
                                         method="POST" class="w-full">
                                         @csrf
                                         <button type="submit"
@@ -251,7 +250,7 @@
                                         </button>
                                     </form>
                                 @endif
-                                <form action="{{ route('admin.contact-messages.destroy', $applied_people->id) }}"
+                                <form action="{{ route('admin.careers.delete', $applied_people->id) }}"
                                     method="POST" class="w-full"
                                     onsubmit="return confirm('Are you sure you want to delete this message?');">
                                     @csrf
@@ -293,7 +292,7 @@
         <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
             <div class="flex justify-between items-center pb-3 border-b">
                 <h3 class="text-lg font-semibold text-gray-900">Message Details</h3>
-                <button onclick="closeMessageModal()" class="text-gray-400 hover:text-gray-600">
+                <button onclick="closeCareerModal()" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M6 18L18 6M6 6l12 12">
@@ -312,8 +311,12 @@
                         <p id="modalName" class="mt-1 text-sm text-gray-900"></p>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Message</label>
-                        <p id="modalMessage" class="mt-1 text-sm text-gray-900 whitespace-pre-wrap"></p>
+                        <label class="block text-sm font-medium text-gray-700">Cover Letter</label>
+                        <p id="modalCoverletter" class="mt-1 text-sm text-gray-900 whitespace-pre-wrap"></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <a id="modalCV"
+                            class="mt-1 text-sm whitespace-pre-wrap px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition duration-200">CV</a>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Date</label>
@@ -324,7 +327,7 @@
                 </div>
             </div>
             <div class="flex justify-end space-x-3 mt-6 pt-4 border-t">
-                <button onclick="closeMessageModal()"
+                <button onclick="closeCareerModal()"
                     class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition duration-200">
                     Close
                 </button>
@@ -340,11 +343,11 @@
     </div>
 
     <!-- Reply Modal -->
-    <div id="replyModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div id="careerModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
         <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
             <div class="flex justify-between items-center pb-3 border-b">
                 <h3 class="text-lg font-semibold text-gray-900">Send Reply</h3>
-                <button onclick="closeReplyModal()" class="text-gray-400 hover:text-gray-600">
+                <button onclick="closeCareerReplyModel()" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M6 18L18 6M6 6l12 12"></path>
@@ -367,7 +370,7 @@
                     </div>
                 </div>
                 <div class="flex justify-end space-x-3 mt-6 pt-4 border-t">
-                    <button type="button" onclick="closeReplyModal()"
+                    <button type="button" onclick="closeCareerReplyModel()"
                         class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition duration-200">
                         Cancel
                     </button>
@@ -381,22 +384,23 @@
     </div>
 
     <script>
-        const messages = @json($applied_peoples->items());
+        const applications = @json($applied_peoples->items());
 
-        function openMessageModal(messageId) {
-            const message = messages.find(m => m.id === messageId);
-            if (!message) {
-                alert('Message not found in current page');
+        function openCareerModal(applicationId) {
+            const application = applications.find(a => a.id === applicationId);
+            if (!application) {
+                alert('Application not found in current page');
                 return;
             }
-            displayMessage(message);
+            displayMessage(application);
         }
 
-        function displayMessage(message) {
-            document.getElementById('modalEmail').textContent = message.email;
-            document.getElementById('modalName').textContent = message.name;
-            document.getElementById('modalMessage').textContent = message.message;
-            let messagedDate = new Date(message.created_at);
+        function displayMessage(application) {
+            document.getElementById('modalEmail').textContent = application.email;
+            document.getElementById('modalName').textContent = application.name;
+            document.getElementById('modalCoverletter').textContent = application.cover_text;
+            document.getElementById('modalCV').src = application.CV;
+            let messagedDate = new Date(application.created_at);
             let todaysDate = new Date();
             let dateElementHTML = document.getElementById('modalDate');
             let modalDateTimeDiff = document.getElementById('modalDateTimeDiff');
@@ -433,8 +437,8 @@
 
             // Show/hide mark as read button
             const markAsReadForm = document.getElementById('markAsReadForm');
-            if (!message.is_read) {
-                markAsReadForm.action = `/admin/contact-messages/${message.id}/read`;
+            if (!application.is_read) {
+                markAsReadForm.action = `/admin/applied/read/${application.id}`;
                 markAsReadForm.style.display = 'inline-block';
             } else {
                 markAsReadForm.style.display = 'none';
@@ -443,43 +447,45 @@
             document.getElementById('messageModal').classList.remove('hidden');
         }
 
-        function closeMessageModal() {
+        function closeCareerModal() {
             document.getElementById('messageModal').classList.add('hidden');
         }
 
-        function openReplyModal(messageId) {
-            const message = messages.find(m => m.id === messageId);
-            if (!message) {
-                alert('Message not found in current page');
+        //CAREER REPLY MODEL
+
+        function openCareerReplyModal(applicationId) {
+            const application = applications.find(a => a.id === applicationId);
+            if (!application) {
+                alert('Application not found in current page');
                 return;
             }
-            document.getElementById('replyEmail').value = message.email;
-            document.getElementById('replyTo').textContent = `${message.name} <${message.email}>`;
+            document.getElementById('replyEmail').value = application.email;
+            document.getElementById('replyTo').textContent = `${application.name} <${application.email}>`;
             document.getElementById('replyText').value = '';
-            document.getElementById('replyModal').classList.remove('hidden');
+            document.getElementById('careerModal').classList.remove('hidden');
         }
 
-        function closeReplyModal() {
-            document.getElementById('replyModal').classList.add('hidden');
+        function closeCareerReplyModel() {
+            document.getElementById('careerModal').classList.add('hidden');
         }
 
         // Close modal when clicking outside
         document.getElementById('messageModal').addEventListener('click', function(e) {
             if (e.target === this) {
-                closeMessageModal();
+                closeCareerModal();
             }
         });
-        document.getElementById('replyModal').addEventListener('click', function(e) {
+        document.getElementById('careerModal').addEventListener('click', function(e) {
             if (e.target === this) {
-                closeReplyModal();
+                closeCareerReplyModel();
             }
         });
 
         // Close modal with Escape key
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                closeMessageModal();
-                closeReplyModal();
+                closeCareerModal();
+                closeCareerReplyModel();
             }
         });
     </script>
