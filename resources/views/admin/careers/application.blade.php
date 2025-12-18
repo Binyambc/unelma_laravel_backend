@@ -311,16 +311,22 @@
                         <p id="modalName" class="mt-1 text-sm text-gray-900"></p>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Cover Letter</label>
-                        <p id="modalCoverletter" class="mt-1 text-sm text-gray-900 whitespace-pre-wrap"></p>
-                    </div>
-                    <div class="flex gap-2">
 
-                        <a id="modalCV"
-                            class="mt-1 text-sm whitespace-pre-wrap px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition duration-200 flex gap-2 items-center justify-center cursor-pointer"
-                            download><i class="fa-solid fa-download"></i>
-                            <p>CV</p>
-                        </a>
+                        <div class='flex gap-2'>
+                            <a id="modalCareerLetter"
+                                class="mt-1 text-sm whitespace-pre-wrap px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition duration-200 flex gap-2 items-center justify-center cursor-pointer"
+                                download><i class="fa-solid fa-download"></i>
+                                <p>Cover Letter</p>
+                            </a>
+                        </div>
+                        <div class="flex gap-2">
+
+                            <a id="modalCV"
+                                class="mt-1 text-sm whitespace-pre-wrap px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition duration-200 flex gap-2 items-center justify-center cursor-pointer"
+                                download><i class="fa-solid fa-download"></i>
+                                <p>CV</p>
+                            </a>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Date</label>
@@ -401,8 +407,8 @@
         function displayMessage(application) {
             document.getElementById('modalEmail').textContent = application.email;
             document.getElementById('modalName').textContent = application.name;
-            document.getElementById('modalCoverletter').textContent = application.cover_text;
-            document.getElementById('modalCV').src = application.CV;
+            document.getElementById('modalCV').href = '/storage/' + application.CV;
+            document.getElementById('modalCareerLetter').href = '/storage/' + application.cover_text;
             let messagedDate = new Date(application.created_at);
             let todaysDate = new Date();
             let dateElementHTML = document.getElementById('modalDate');

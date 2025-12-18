@@ -53,9 +53,6 @@ class CareerController extends Controller
                 'career_id' => 'required',
             ]);
 
-            // Get user ID if authenticated, otherwise use null
-            $user_id = $request->user() ? $request->user()->id : null;
-
             // Store CV file
             $cv = $apply_data['CV'];
             $cv_name = $cv->getClientOriginalName();
@@ -71,7 +68,6 @@ class CareerController extends Controller
                     'name' => $request->name,
                     'email' => $request->email,
                     'career_id' => $request->career_id,
-                    'user_id' => $user_id,
                     'CV' => $cv_path,
                     'cover_text' => $cover_letter_path,
                 ]);
