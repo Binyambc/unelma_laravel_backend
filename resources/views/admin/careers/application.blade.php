@@ -326,7 +326,7 @@
                         <label class="block text-sm font-medium text-gray-700">Date</label>
                         <p id="modalDate" class="mt-1 text-sm text-gray-900 inline"></p>
                         <span id="modalDateTimeDiff"
-                            class='ml-2 text-sm text-lime-500 bg-yellow-300 p-2 rounded-3xl'></span>
+                            class='ml-2  inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold bg-green-100 text-green-700'></span>
                     </div>
                 </div>
             </div>
