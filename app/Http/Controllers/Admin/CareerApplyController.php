@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ReplyToJobApplication;
 use App\Models\Career_Apply;
+use Illuminate\Support\Facades\Mail;
 use Symfony\Component\HttpFoundation\Request;
 
 class CareerApplyController extends Controller
@@ -29,5 +31,16 @@ class CareerApplyController extends Controller
     {
         $applied_people->update(['is_read' => true]);
         return back()->with('success', '✅ application Marked as read successfully');
+    }
+    public function reply(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email'],
+            'reply' => ['required', 'string'],
+        ]);
+
+        Mail::to($validated['email'])->send(new ReplyToJobApplication($validated['reply']));
+
+        return back()->with('success', 'Reply sent successfully');
     }
 }

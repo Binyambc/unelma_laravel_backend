@@ -317,8 +317,8 @@
                     <div class="flex gap-2">
 
                         <a id="modalCV"
-                            class="mt-1 text-sm whitespace-pre-wrap px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition duration-200 flex gap-2 items-center justify-center"><i
-                                class="fa-solid fa-download"></i>
+                            class="mt-1 text-sm whitespace-pre-wrap px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition duration-200 flex gap-2 items-center justify-center cursor-pointer"
+                            download><i class="fa-solid fa-download"></i>
                             <p>CV</p>
                         </a>
                     </div>
@@ -358,8 +358,7 @@
                     </svg>
                 </button>
             </div>
-            <form id="replyForm" action="{{ route('admin.contact-messages.reply') }}" method="POST"
-                class="mt-4">
+            <form id="replyForm" action="{{ route('admin.careers.reply') }}" method="POST" class="mt-4">
                 @csrf
                 <input type="hidden" id="replyEmail" name="email" />
                 <div class="space-y-4">
