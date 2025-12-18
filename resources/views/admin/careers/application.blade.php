@@ -315,8 +315,12 @@
                         <p id="modalCoverletter" class="mt-1 text-sm text-gray-900 whitespace-pre-wrap"></p>
                     </div>
                     <div class="flex gap-2">
+
                         <a id="modalCV"
-                            class="mt-1 text-sm whitespace-pre-wrap px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition duration-200">CV</a>
+                            class="mt-1 text-sm whitespace-pre-wrap px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition duration-200 flex gap-2 items-center justify-center"><i
+                                class="fa-solid fa-download"></i>
+                            <p>CV</p>
+                        </a>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Date</label>
