@@ -153,9 +153,36 @@ class UserProfileController extends Controller
         $user = $request->user();
 
         $subscriptions = $user->subscriptions()->orderByDesc('created_at')->get()->map(function ($subscription) {
+            // Try to find the product associated with this subscription's price_id
+            $productName = null;
+            $productId = null;
+            $itemType = 'subscription'; // Default type
+            
+            if ($subscription->stripe_price) {
+                // Look up product by stripe_price_id
+                $product = \App\Models\Product::where('stripe_price_id', $subscription->stripe_price)->first();
+                if ($product) {
+                    $productName = $product->name;
+                    $productId = $product->id;
+                    $itemType = 'product';
+                } else {
+                    // If not a product, check if it's a plan
+                    if (Schema::hasTable('plans')) {
+                        $plan = \App\Models\Plan::where('stripe_price_id', $subscription->stripe_price)->first();
+                        if ($plan) {
+                            $productName = $plan->name;
+                            $itemType = 'plan';
+                        }
+                    }
+                }
+            }
+
             return [
                 'id' => $subscription->id,
                 'name' => $subscription->name,
+                'item_name' => $productName ?? $subscription->name, // Product/plan name or fallback to subscription name
+                'item_type' => $itemType,
+                'product_id' => $productId,
                 'stripe_id' => $subscription->stripe_id,
                 'status' => $subscription->stripe_status,
                 'price_id' => $subscription->stripe_price,
@@ -204,11 +231,14 @@ class UserProfileController extends Controller
                 ->map(function ($purchase) {
                     $itemName = null;
                     $itemType = null;
+                    $productId = null;
                     
                     try {
+                        // First, try to get from loaded relationships
                         if ($purchase->product) {
                             $itemName = $purchase->product->name ?? null;
                             $itemType = 'product';
+                            $productId = $purchase->product->id ?? $purchase->product_id;
                         } elseif ($purchase->service) {
                             $itemName = $purchase->service->name ?? null;
                             $itemType = 'service';
@@ -216,9 +246,46 @@ class UserProfileController extends Controller
                             $itemName = $purchase->plan->name ?? null;
                             $itemType = 'plan';
                         }
+                        
+                        // If relationship didn't load or product was deleted, try to look up by product_id
+                        if (!$itemName && $purchase->product_id) {
+                            $product = \App\Models\Product::find($purchase->product_id);
+                            if ($product) {
+                                $itemName = $product->name;
+                                $itemType = 'product';
+                                $productId = $product->id;
+                            }
+                        }
+                        
+                        // If still no name, try to look up by stripe_price_id (fallback)
+                        if (!$itemName && $purchase->stripe_price_id) {
+                            $product = \App\Models\Product::where('stripe_price_id', $purchase->stripe_price_id)->first();
+                            if ($product) {
+                                $itemName = $product->name;
+                                $itemType = 'product';
+                                $productId = $product->id;
+                            } else {
+                                // Check if it's a plan
+                                if (Schema::hasTable('plans')) {
+                                    $plan = \App\Models\Plan::where('stripe_price_id', $purchase->stripe_price_id)->first();
+                                    if ($plan) {
+                                        $itemName = $plan->name;
+                                        $itemType = 'plan';
+                                    }
+                                }
+                                // Check if it's a service
+                                $service = \App\Models\Service::where('stripe_price_id', $purchase->stripe_price_id)->first();
+                                if ($service) {
+                                    $itemName = $service->name;
+                                    $itemType = 'service';
+                                }
+                            }
+                        }
                     } catch (\Exception $e) {
                         \Log::warning('Error accessing purchase relationships: ' . $e->getMessage(), [
                             'purchase_id' => $purchase->id,
+                            'product_id' => $purchase->product_id,
+                            'stripe_price_id' => $purchase->stripe_price_id,
                         ]);
                     }
 
@@ -226,7 +293,7 @@ class UserProfileController extends Controller
                         'id' => $purchase->id,
                         'item_name' => $itemName,
                         'item_type' => $itemType,
-                        'product_id' => $purchase->product_id,
+                        'product_id' => $productId ?? $purchase->product_id,
                         'service_id' => $purchase->service_id,
                         'plan_id' => $purchase->plan_id,
                         'stripe_payment_intent_id' => $purchase->stripe_payment_intent_id,

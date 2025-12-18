@@ -83,7 +83,7 @@ class User extends Authenticatable
      * Check if user has purchased a specific product.
      *
      * A product is considered purchased if EITHER:
-     * - The user has a completed one-time purchase record referencing this product, OR
+     * - The user has a completed one-time purchase record referencing this product (by product_id OR stripe_price_id), OR
      * - The user has a payment subscription (Stripe) with this product's stripe_price_id.
      *
      * Note: This checks payment subscriptions and one-time purchases (Stripe),
@@ -91,7 +91,7 @@ class User extends Authenticatable
      */
     public function hasPurchasedProduct(Product $product): bool
     {
-        // First, check one-time purchases table for this product
+        // First, check one-time purchases table for this product by product_id
         $hasOneTimePurchase = $this->purchases()
             ->where('product_id', $product->id)
             ->where('status', 'completed')
@@ -101,25 +101,31 @@ class User extends Authenticatable
             return true;
         }
 
-        // If product doesn't have a stripe_price_id, we can't match it to a subscription
-        if (!$product->stripe_price_id) {
-            return false;
+        // If product has a stripe_price_id, also check purchases by stripe_price_id (fallback)
+        // This handles cases where product_id wasn't set in the purchase record
+        if ($product->stripe_price_id) {
+            $hasPurchaseByPriceId = $this->purchases()
+                ->where('stripe_price_id', $product->stripe_price_id)
+                ->where('status', 'completed')
+                ->exists();
+
+            if ($hasPurchaseByPriceId) {
+                return true;
+            }
+
+            // Check if user has any payment subscription (active or completed) with this product's price
+            // Note: subscriptions() is Laravel Cashier's relationship for payment subscriptions
+            $hasSubscription = $this->subscriptions()
+                ->where('stripe_price', $product->stripe_price_id)
+                ->whereIn('stripe_status', ['active', 'trialing', 'past_due', 'canceled', 'complete'])
+                ->exists();
+
+            if ($hasSubscription) {
+                return true;
+            }
         }
-        // Check **one-time purchases**
-        $oneTime = $this->purchases()
-            ->where('stripe_price_id', $product->stripe_price_id)
-            ->where('status', 'completed')
-            ->exists();
 
-        // Check **subscriptions** if needed
-        // Check if user has any payment subscription (active or completed) with this product's price
-        // Note: subscriptions() is Laravel Cashier's relationship for payment subscriptions
-        $subscription = $this->subscriptions()
-            ->where('stripe_price', $product->stripe_price_id)
-            ->whereIn('stripe_status', ['active', 'trialing', 'past_due', 'canceled', 'complete'])
-            ->exists();
-
-        return $oneTime || $subscription;
+        return false;
     }
 
 
