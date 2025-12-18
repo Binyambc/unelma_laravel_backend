@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Career;
+use App\Models\Career_Apply;
 use Illuminate\Http\Request;
 
 class CareerController extends Controller
@@ -15,7 +16,12 @@ class CareerController extends Controller
     {
         $careers = Career::all();
 
-        return view('admin.careers.index', compact('careers'));
+        $stats = [
+            'total_jobs' => Career::count(),
+            'applied' => Career_Apply::count(),
+        ];
+
+        return view('admin.careers.index', compact('careers', 'stats'));
     }
 
     /**

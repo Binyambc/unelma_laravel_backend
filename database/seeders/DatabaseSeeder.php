@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             BlogSeeder::class,
             ServiceSeeder::class,
             CommentSeeder::class,
+            CareerApplySeeder::class
 
         ]);
     }

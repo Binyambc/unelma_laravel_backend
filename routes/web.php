@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BlogController;
+use App\Http\Controllers\Admin\CareerApplyController;
 use App\Http\Controllers\Admin\CareerController;
 use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\ContactMessageController;
@@ -57,7 +58,7 @@ Route::middleware('auth')->group(function () {
 
     // Send verification email (user clicks "Verify Email" button)
     Route::get('send-verification-email', [VerifyUserController::class, 'sendVerificationEmail'])->name('verify.send');
-    
+
     // Confirm email verification (user clicks link in email)
     Route::get('verify-user/{link}/confirm', [VerifyUserController::class, 'confirmUser'])->name('verify.confirm');
 
@@ -119,6 +120,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Job Management
         Route::resource('careers', CareerController::class)->except(['show']);
+        Route::get('applied', [CareerApplyController::class, 'applied'])->name('careers.applied');
+        Route::delete('applied', [CareerApplyController::class, 'delete'])->name('careers.delete');
 
         // Contact Messages
         Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('contact-messages.index');

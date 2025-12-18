@@ -47,7 +47,32 @@
                     </div>
                 @endif
 
+
                 @if ($careers->count() > 0)
+                    <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mb-4">
+                        <div class="bg-white rounded-lg shadow-sm border border-blue-200 p-4 sm:p-5">
+                            <div class="flex items-center justify-between mb-2 sm:mb-3">
+                                <p class="text-xs font-semibold uppercase text-gray-500">Total Jobs</p>
+                                <div
+                                    class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-users text-blue-600 text-sm sm:text-base"></i>
+                                </div>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-bold text-gray-900">
+                                {{ number_format($stats['total_jobs']) }}</p>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-sm border border-green-200 p-4 sm:p-5">
+                            <div class="flex items-center justify-between mb-2 sm:mb-3">
+                                <p class="text-xs font-semibold uppercase text-gray-500">Applied Jobs</p>
+                                <div
+                                    class="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fa-solid fa-user-shield text-green-600 text-sm sm:text-base"></i>
+                                </div>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-bold text-gray-900">
+                                {{ number_format($stats['applied']) }}</p>
+                        </div>
+                    </div>
                     <div class="bg-white rounded-xl shadow-sm border border-gray-200">
                         <!-- Header with Icon - Mobile First -->
                         <div

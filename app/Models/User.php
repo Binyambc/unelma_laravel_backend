@@ -105,11 +105,11 @@ class User extends Authenticatable
         if (!$product->stripe_price_id) {
             return false;
         }
-         // Check **one-time purchases**
+        // Check **one-time purchases**
         $oneTime = $this->purchases()
-        ->where('stripe_price_id', $product->stripe_price_id)
-        ->where('status', 'completed')
-        ->exists();
+            ->where('stripe_price_id', $product->stripe_price_id)
+            ->where('status', 'completed')
+            ->exists();
 
         // Check **subscriptions** if needed
         // Check if user has any payment subscription (active or completed) with this product's price
@@ -120,8 +120,6 @@ class User extends Authenticatable
             ->exists();
 
         return $oneTime || $subscription;
-        
-       
     }
 
 
@@ -156,5 +154,11 @@ class User extends Authenticatable
             \Log::warning('Failed to generate profile picture URL for user: ' . $e->getMessage());
             return $this->profile_picture ? asset('storage/' . $this->profile_picture) : null;
         }
+    }
+
+    // A user can Apply for the Job
+    public function careerApplication()
+    {
+        return $this->hasMany(Career_Apply::class);
     }
 }
